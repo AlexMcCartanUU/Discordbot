@@ -1,0 +1,45 @@
+# Import required modules
+import discord
+import requests
+import json
+
+# Function to fetch a random meme from the Meme API
+def get_meme():
+    try:
+        response = requests.get('https://meme-api.com/gimme')
+        json_data = json.loads(response.text)
+        return json_data['url']
+    except Exception as e:
+        print(f"Error fetching meme: {e}")
+        return None
+
+# Create a subclass of discord.Client
+class MyClient(discord.Client):
+    
+    # Event: called when bot successfully logs in
+    async def on_ready(self):
+        print(f'Logged on as {self.user}!')
+
+    # Event: called whenever a new message is sent in a channel
+    async def on_message(self, message):
+        # Prevent the bot from replying to itself
+        if message.author == self.user:
+            return
+        
+        # Respond to $meme command
+        if message.content.startswith('$meme'):
+            meme_url = get_meme()
+            if meme_url:
+                await message.channel.send(meme_url)
+            else:
+                await message.channel.send("Sorry, I couldn't fetch a meme 😢")
+
+# Set intents to enable reading message content
+intents = discord.Intents.default()
+intents.message_content = True
+
+# Instantiate the bot client
+client = MyClient(intents=intents)
+
+# Run the bot with your token (replace 'Your_Token_Here' with your actual token)
+client.run('Your_Token_Here')
